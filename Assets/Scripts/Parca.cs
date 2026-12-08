@@ -23,11 +23,26 @@ public class Parca : MonoBehaviour
     // Parça doğru deliğin üstünde mi? (sadece yataydaki mesafeye bakar)
     public bool HedefeYakinMi()
     {
-        Vector3 a = transform.position;
+        return NoktaHedefeYakinMi(transform.position);
+    }
+
+    // Verilen nokta (ör. farenin bırakıldığı yer) doğru deliğin üstünde mi?
+    public bool NoktaHedefeYakinMi(Vector3 nokta)
+    {
         Vector3 b = hedef.position;
+        nokta.y = 0f;
+        b.y = 0f;
+        return Vector3.Distance(nokta, b) <= yerlesmeMesafesi;
+    }
+
+    // Parça masadaki yerinden hiç kıpırdamadı mı? (sadece tıklanıp bırakıldıysa)
+    public bool BaslangicaYakinMi()
+    {
+        Vector3 a = transform.position;
+        Vector3 b = baslangicPozisyonu;
         a.y = 0f;
         b.y = 0f;
-        return Vector3.Distance(a, b) <= yerlesmeMesafesi;
+        return Vector3.Distance(a, b) < 0.03f;
     }
 
     // DOĞRU: deliğin üstüne kay, düzgün dön, kutunun içine in
