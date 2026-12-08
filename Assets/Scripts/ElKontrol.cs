@@ -45,6 +45,7 @@ public class ElKontrol : MonoBehaviour
     private Kol sag, sol, aktif;
     private Parca tutulan;
     private Camera kamera;
+    private Ray sonIsin;      // farenin son baktığı yer (bırakma kontrolü için)
 
     void Start()
     {
@@ -85,6 +86,7 @@ public class ElKontrol : MonoBehaviour
         if (kontrolAcik)
         {
             Ray isin = kamera.ScreenPointToRay(fare.position.ReadValue());
+            sonIsin = isin;
 
             // Fareyi masanın üstündeki düz bir zemine yansıt
             float y = masaYuksekligi + (tutulan != null ? tasimaYuksekligi : bosElYuksekligi);
@@ -164,15 +166,27 @@ public class ElKontrol : MonoBehaviour
         Parca parca = tutulan;
         tutulan = null;
 
-        if (parca.HedefeYakinMi())
+        // Parça ya da fare doğru deliğin üstündeyse yerleşir
+        // (hızlı sürüklemede parça elin biraz gerisinde kalabilir)
+        bool dogru = parca.HedefeYakinMi();
+        if (!dogru)
+        {
+            Plane kutuUstu = new Plane(Vector3.up, parca.hedef.position);
+            float mesafe;
+            if (kutuUstu.Raycast(sonIsin, out mesafe))
+                dogru = parca.NoktaHedefeYakinMi(sonIsin.GetPoint(mesafe));
+        }
+
+        if (dogru)
         {
             parca.Yerles();                                 // DOĞRU EŞLEŞME
             oyunYoneticisi.ParcaYerlesti(parca.hedef.position);
         }
         else
         {
+            bool sadeceTiklandi = parca.BaslangicaYakinMi();
             parca.GeriDon();                                // YANLIŞ EŞLEŞME
-            oyunYoneticisi.YanlisSesi();
+            if (!sadeceTiklandi) oyunYoneticisi.YanlisSesi();
         }
     }
 }
