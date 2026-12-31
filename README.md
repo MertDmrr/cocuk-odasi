@@ -1,5 +1,7 @@
 # Çocuk Odası
 
+**In English:** a 3D shape-sorting game for young children, made with Unity 6. You move the child's hands with the mouse and drop animal pieces into the matching holes.
+
 **▶ Tarayıcıda oyna:** https://mertdmrr.github.io/cocuk-odasi/
 
 Unity 3D ile yapılmış, küçük çocuklar için bir şekil yerleştirme oyunu. Oyun, koltukta oturan bir çocuğun gözünden sade bir çocuk odasında geçer. Oyuncu çocuğun ellerini fareyle yönetir ve masadaki hayvan parçalarını şekil kutusundaki doğru deliğe yerleştirir. Doğru deliğe bırakılan parça kutunun içine iner, konfeti ve alkış sesiyle kutlanır. Yanlış yere bırakılan parça titreyip masadaki yerine geri döner. Beş parçanın hepsi yerleşince "Aferin!" tabelası çıkar.
@@ -58,4 +60,4 @@ Sahne sırası (Build Settings): `AnaMenu`, `Oyun`
 
 ---
 
-Hazırlayan: Mert Demir
+Hazırlayan: Mert Demir (yapay zekâ destekli: Claude, MCP for Unity)
