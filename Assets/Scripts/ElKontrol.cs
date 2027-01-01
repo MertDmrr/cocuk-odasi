@@ -13,40 +13,45 @@ public class ElKontrol : MonoBehaviour
     public Renderer solEl;
 
     [Header("Masa")]
-    public float masaYuksekligi = 0.42f;      // masanın üst yüzeyi (metre)
-    public float bosElYuksekligi = 0.06f;     // boş el masanın bu kadar üstünde gezer
-    public float tasimaYuksekligi = 0.13f;    // parça taşırken el biraz yükselir
-    public Vector2 xSiniri = new Vector2(-0.42f, 0.42f);
+    public float masaYuksekligi = 0.42f; // masanın üst yüzeyi (metre)
+    public float bosElYuksekligi = 0.06f; // boş el masanın bu kadar üstünde gezer
+    public float tasimaYuksekligi = 0.13f; // parça taşırken el biraz yükselir
+    public Vector2 xSiniri = new Vector2(-0.42f, 0.42f); // Elin masada gidebileceği yerin sınırları
     public Vector2 zSiniri = new Vector2(-0.80f, -0.32f);
-    public float hiz = 12f;
+    public float hiz = 12f; // Elin fareye yetişme hızı
 
     [Header("Kollar ekranın alt köşelerinden gelir")]
-    public float kolYanMesafesi = 0.30f;      // kameranın sağına/soluna
-    public float kolAltMesafesi = 0.50f;      // kameranın altına
-    public float kolArkaMesafesi = 0.15f;     // kameranın arkasına
+    public float kolYanMesafesi = 0.30f; // kameranın sağına/soluna
+    public float kolAltMesafesi = 0.50f; // kameranın altına
+    public float kolArkaMesafesi = 0.15f; // kameranın arkasına
 
     [Header("Bağlantı")]
     public OyunYoneticisi oyunYoneticisi;
 
     [HideInInspector] public bool kontrolAcik = true;
 
+    // Tek bir kolun bilgileri
     class Kol
     {
         public Transform t;
-        public Quaternion rot0;   // kolun başlangıç dönüşü
-        public Vector3 ofset0;    // avuçtan kolun merkezine (başlangıç)
-        public Vector3 yon0;      // kolun başlangıç yönü
-        public Vector3 arka;      // kolun döndüğü nokta (kameranın altında-arkasında, görünmez)
-        public Vector3 dinlenme;  // elin masadaki dinlenme yeri
-        public Vector3 hedef;     // elin gitmek istediği yer
-        public Vector3 uc;        // elin şu anki yeri (avuç)
+        public Quaternion rot0; // kolun başlangıç dönüşü
+        public Vector3 ofset0; // avuçtan kolun merkezine (başlangıç)
+        public Vector3 yon0; // kolun başlangıç yönü
+        public Vector3 arka; // kolun döndüğü nokta (kameranın altında-arkasında, görünmez)
+        public Vector3 dinlenme; // elin masadaki dinlenme yeri
+        public Vector3 hedef; // elin gitmek istediği yer
+        public Vector3 uc; // elin şu anki yeri (avuç)
     }
 
+    // OYUN SIRASINDA DEĞİŞENLER
+    // Bu kısımdaki değişkenler uzanan kolu ve tutulan parçayı tutar
     private Kol sag, sol, aktif;
     private Parca tutulan;
     private Camera kamera;
-    private Ray sonIsin;      // farenin son baktığı yer (bırakma kontrolü için)
+    private Ray sonIsin; // farenin son baktığı yer (bırakma kontrolü için)
 
+    // HAZIRLIK
+    // Bu kısımdaki kodlar iki kolu başlangıç yerine koyar
     void Start()
     {
         kamera = Camera.main;
@@ -70,7 +75,7 @@ public class ElKontrol : MonoBehaviour
         Transform kam = kamera.transform;
         Vector3 ileri = Vector3.ProjectOnPlane(kam.forward, Vector3.up).normalized;
         k.arka = kam.position + kam.right * (taraf * kolYanMesafesi)
-                 + Vector3.down * kolAltMesafesi - ileri * kolArkaMesafesi;
+            + Vector3.down * kolAltMesafesi - ileri * kolArkaMesafesi;
 
         k.hedef = k.dinlenme;
         k.uc = k.dinlenme;
@@ -78,10 +83,13 @@ public class ElKontrol : MonoBehaviour
         return k;
     }
 
+    // FARE
+    // Bu kısımdaki kod fareyi okur, eli uzatır ve parçayı taşır
     void Update()
     {
         Mouse fare = Mouse.current;
-        if (fare == null || kamera == null) return;
+        if (fare == null || kamera == null)
+            return;
 
         if (kontrolAcik)
         {
@@ -101,8 +109,10 @@ public class ElKontrol : MonoBehaviour
                 // Hangi el uzansın? (parça tutarken el değişmez)
                 if (tutulan == null)
                 {
-                    if (nokta.x > 0.03f) aktif = sag;
-                    else if (nokta.x < -0.03f) aktif = sol;
+                    if (nokta.x > 0.03f)
+                        aktif = sag;
+                    else if (nokta.x < -0.03f)
+                        aktif = sol;
                 }
                 aktif.hedef = nokta;
             }
@@ -150,6 +160,8 @@ public class ElKontrol : MonoBehaviour
         }
     }
 
+    // KOLUN HAREKETİ VE BIRAKMA
+    // Bu kısımdaki kodlar kolu döndürür ve parçayı bırakır
     // Kolu, avuç hedefe gelecek şekilde döndürüp kaydırır
     void KolGuncelle(Kol k)
     {
@@ -161,6 +173,7 @@ public class ElKontrol : MonoBehaviour
         k.t.position = k.uc + donus * k.ofset0;
     }
 
+    // Parça doğru deliğin üstündeyse yerleşir, değilse masaya döner
     void Birak()
     {
         Parca parca = tutulan;
@@ -179,14 +192,15 @@ public class ElKontrol : MonoBehaviour
 
         if (dogru)
         {
-            parca.Yerles();                                 // DOĞRU EŞLEŞME
+            parca.Yerles(); // DOĞRU EŞLEŞME
             oyunYoneticisi.ParcaYerlesti(parca.hedef.position);
         }
         else
         {
             bool sadeceTiklandi = parca.BaslangicaYakinMi();
-            parca.GeriDon();                                // YANLIŞ EŞLEŞME
-            if (!sadeceTiklandi) oyunYoneticisi.YanlisSesi();
+            parca.GeriDon(); // YANLIŞ EŞLEŞME
+            if (!sadeceTiklandi)
+                oyunYoneticisi.YanlisSesi();
         }
     }
 }

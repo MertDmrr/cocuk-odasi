@@ -5,15 +5,16 @@ using UnityEngine;
 public class Parca : MonoBehaviour
 {
     [Header("Hedef")]
-    public Transform hedef;                 // Kutudaki deliğin noktası (Hedef_Ahtapot ...)
-    public float yerlesmeMesafesi = 0.06f;  // Deliğe bu kadar yakın bırakılırsa yerleşir (metre)
+    public Transform hedef; // Kutudaki deliğin noktası (Hedef_Ahtapot ...)
+    public float yerlesmeMesafesi = 0.06f; // Deliğe bu kadar yakın bırakılırsa yerleşir (metre)
 
     [HideInInspector] public bool yerlesti = false;
-    [HideInInspector] public bool hareketli = false;   // Animasyon sırasında tutulamasın
+    [HideInInspector] public bool hareketli = false; // Animasyon sırasında tutulamasın
 
-    private Vector3 baslangicPozisyonu;
+    private Vector3 baslangicPozisyonu; // Parçanın masadaki ilk yeri
     private Quaternion baslangicRotasyonu;
 
+    // İlk yerini ve duruşunu saklar
     void Awake()
     {
         baslangicPozisyonu = transform.position;
@@ -60,16 +61,20 @@ public class Parca : MonoBehaviour
         StartCoroutine(GeriDonusAnimasyonu());
     }
 
+    // HAREKETLER
+    // Bu kısımdaki kodlar parçanın yerine oturması ve geri dönmesi için
+    // Deliğin üstüne gider, sonra kutunun içine iner
     IEnumerator YerlesmeAnimasyonu()
     {
         hareketli = true;
         Vector3 ustu = hedef.position + Vector3.up * 0.02f;
         yield return StartCoroutine(Git(ustu, hedef.rotation, 0.15f));
-        Vector3 ici = hedef.position + Vector3.down * 0.045f;   // kutunun tabanına
+        Vector3 ici = hedef.position + Vector3.down * 0.045f; // kutunun tabanına
         yield return StartCoroutine(Git(ici, hedef.rotation, 0.25f));
         hareketli = false;
     }
 
+    // Sağa sola titrer, sonra masadaki yerine döner
     IEnumerator GeriDonusAnimasyonu()
     {
         hareketli = true;
@@ -85,6 +90,7 @@ public class Parca : MonoBehaviour
         hareketli = false;
     }
 
+    // Parçayı verilen yere ve duruşa yumuşakça taşır
     IEnumerator Git(Vector3 pozisyon, Quaternion rotasyon, float sure)
     {
         Vector3 p0 = transform.position;

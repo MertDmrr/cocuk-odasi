@@ -2,15 +2,18 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+// Ana menüdeki Oyna, Ses ve Çıkış düğmelerini çalıştırır
 public class AnaMenuYoneticisi : MonoBehaviour
 {
     [Header("Ses Butonu Ayarları")]
-    public Image sesButonuResmi;      // Sahnedeki Ses butonunun Image bileşeni
-    public Sprite sesAcikIkonu;       // Turuncu hoparlör ikonu
-    public Sprite sesKapaliIkonu;      // Turuncu çarpılı hoparlör ikonu
+    public Image sesButonuResmi; // Sahnedeki Ses butonunun Image bileşeni
+    public Sprite sesAcikIkonu; // Turuncu hoparlör ikonu
+    public Sprite sesKapaliIkonu; // Turuncu çarpılı hoparlör ikonu
 
     private bool sesAcik = true;
 
+    // AÇILIŞ
+    // Bu kısımdaki kod daha önce seçilen ses ayarını okur
     void Start()
     {
         // Oyun daha önce sessize alındıysa o ayarı hatırla
@@ -19,6 +22,9 @@ public class AnaMenuYoneticisi : MonoBehaviour
     }
 
     // Yeşil OYNA butonuna bağlanacak
+
+    // DÜĞMELER
+    // Bu kısımdaki kodlar menüdeki düğmelere basınca çalışır
     public void OyunuBaslat()
     {
         // Build Settings'deki 1 numaralı ilk oyun sahnesini açar
@@ -33,6 +39,7 @@ public class AnaMenuYoneticisi : MonoBehaviour
         SesDurumunuGuncelle();
     }
 
+    // Sesi ve düğmenin simgesini ayara göre değiştirir
     private void SesDurumunuGuncelle()
     {
         // Unity'deki tüm sesleri (müzik + efektler) tek seferde açar veya kapatır
