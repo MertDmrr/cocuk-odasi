@@ -60,4 +60,4 @@ Sahne sırası (Build Settings): `AnaMenu`, `Oyun`
 
 ---
 
-Hazırlayan: Mert Demir (yapay zekâ destekli: Claude, MCP for Unity)
+Hazırlayan: Mert Demir (yapay zekâ destekli)
